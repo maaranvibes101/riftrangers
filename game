@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>RIFT RANGERS — 20 Biomes × 50 Waves Sci-Fi Roguelike</title>
+<style>
+  :root {
+    --bg-dark: #070b14;
+    --bg-panel: #0f172a;
+    --bg-card: #162038;
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.35);
+    --gold: #fbbf24;
+    --danger: #f43f5e;
+    --success: #10b981;
+    --purple: #a855f7;
+    --text-main: #f1f5f9;
+    --text-dim: #94a3b8;
+    --border: rgba(148, 163, 184, 0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body {
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOP BAR */
+  #topbar {
+    height: 58px;
+    background: linear-gradient(90deg, #090e1a 0%, #111b33 50%, #090e1a 100%);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    z-index: 20;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    font-size: 1.15rem;
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand-badge {
+    background: rgba(56, 189, 248, 0.15);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #38bdf8;
+    -webkit-text-fill-color: #38bdf8;
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-weight: 700;
+  }
+  .hud-resources {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .res-pill {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .account-btn {
+    background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(168,85,247,0.18));
+    border: 1px solid rgba(56,189,248,0.45);
+    color: #e0f2fe;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: 0.2s;
+  }
+  .account-btn:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 14px var(--accent-glow);
+  }
+  .dot-online {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+  }
+  .dot-guest {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+
+  /* HUB LAYOUT */
+  #hub-screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 0%, #132142 0%, #070b14 70%);
+  }
+  .nav-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(9, 14, 26, 0.7);
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 8px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .tab-btn:hover { color: #fff; border-color: rgba(56,189,248,0.4); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0284c7, #4f46e5);
+    color: #fff;
+    border-color: #38bdf8;
+    box-shadow: 0 4px 16px rgba(2, 132, 199, 0.35);
+  }
+
+  .hub-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 24px 36px;
+    max-width: 1320px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* DEPLOY / BIOMES GRID */
+  .deploy-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+  }
+  .loadout-summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .loadout-chip {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.83rem;
+  }
+  .biome-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 14px;
+  }
+  .biome-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    position: relative;
+    overflow: hidden;
+  }
+  .biome-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .biome-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .biome-num {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.08);
+  }
+  .biome-record {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .biome-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .biome-hazard {
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    background: rgba(15, 23, 42, 0.65);
+    border-left: 3px solid var(--accent);
+    padding: 6px 9px;
+    border-radius: 4px;
+    margin: 8px 0 12px;
+    line-height: 1.35;
+  }
+  .btn-deploy {
+    width: 100%;
+    padding: 9px 12px;
+    border: none;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    letter-spacing: 0.6px;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(90deg, #0284c7, #6366f1);
+    transition: 0.18s;
+  }
+  .btn-deploy:hover {
+    filter: brightness(1.15);
+    box-shadow: 0 0 14px rgba(56,189,248,0.45);
+  }
+
+  /* HEROES & ARSENAL CARDS */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 16px;
+  }
+  .unit-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .unit-card.selected {
+    border-color: var(--success);
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.22);
+  }
+  .avatar-preview {
+    width: 110px;
+    height: 120px;
+    background: radial-gradient(circle, rgba(56,189,248,0.16) 0%, rgba(15,23,42,0.8) 75%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 10px;
+  }
+  .stat-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    margin-top: 12px;
+  }
+  .btn-sm {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    color: #fff;
+    background: #1e293b;
+  }
+  .btn-sm.primary { background: #0284c7; border-color: #38bdf8; }
+  .btn-sm.gold { background: #b45309; border-color: #fbbf24; }
+  .btn-sm:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* GAME CANVAS SCREEN */
+  #game-screen {
+    display: none;
+    position: relative;
+    flex: 1;
+    width: 100%;
+    height: calc(100vh - 58px);
+    background: #050811;
+    overflow: hidden;
+  }
+  #gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* IN-GAME HUD OVERLAY */
+  #combat-hud {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .hud-box {
+    background: rgba(9, 14, 26, 0.82);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 14px;
+    min-width: 210px;
+  }
+  .bar-track {
+    width: 100%;
+    height: 10px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .bar-fill { height: 100%; transition: width 0.15s; }
+  .wave-banner {
+    text-align: center;
+    background: rgba(9, 14, 26, 0.85);
+    border: 1px solid var(--border);
+    padding: 8px 20px;
+    border-radius: 12px;
+  }
+  .hud-controls {
+    pointer-events: auto;
+    display: flex;
+    gap: 8px;
+  }
+  .btn-hud {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .btn-hud:hover { border-color: var(--danger); color: #fda4af; }
+
+  /* BOSS HEALTH BAR */
+  #boss-hud {
+    position: absolute;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(560px, 88vw);
+    background: rgba(15, 10, 24, 0.9);
+    border: 1px solid rgba(244, 63, 94, 0.6);
+    border-radius: 12px;
+    padding: 8px 16px;
+    display: none;
+    z-index: 11;
+    box-shadow: 0 0 25px rgba(244, 63, 94, 0.3);
+  }
+
+  /* MODALS (LEVEL UP, ACCOUNT SYNC, GAME OVER) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 6, 14, 0.84);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #0f172a;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 18px;
+    padding: 24px;
+    max-width: 680px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+  }
+  .perk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .perk-card {
+    background: #162038;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.18s;
+  }
+  .perk-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-3px);
+    background: #1e2b4a;
+  }
+
+  /* ACCOUNT FORM */
+  .input-group {
+    margin-bottom: 12px;
+  }
+  .input-group label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+  .text-input {
+    width: 100%;
+    background: #070b14;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 0.9rem;
+    outline: none;
+  }
+  .text-input:focus { border-color: var(--accent); }
+
+  /* TOUCH CONTROLS FOR MOBILE/TABLET */
+  #touch-controls {
+    display: none;
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    justify-content: space-between;
+    z-index: 15;
+    pointer-events: none;
+  }
+  @media (pointer: coarse) {
+    #touch-controls { display: flex; }
+  }
+  .touch-cluster { display: flex; gap: 10px; pointer-events: auto; }
+  .touch-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION & ACCOUNT BAR -->
+  <header id="topbar">
+    <div class="brand">
+      <span>RIFT RANGERS</span>
+      <span class="brand-badge">20 BIOMES • 50 WAVES</span>
+    </div>
+    <div class="hud-resources">
+      <div class="res-pill" title="Credits"><span>🪙</span><span id="ui-coins">0</span></div>
+      <div class="res-pill" title="Rift Cores"><span>💎</span><span id="ui-gems">0</span></div>
+      <button class="account-btn" onclick="openAccountModal()">
+        <span id="acc-dot" class="dot-guest"></span>
+        <span id="acc-label">Sign In / Save Progress</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SECTOR COMMAND HUB -->
+  <main id="hub-screen">
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('deploy', this)">🌍 Biomes (20 Sectors)</button>
+      <button class="tab-btn" onclick="switchTab('heroes', this)">🧑‍🚀 Rangers</button>
+      <button class="tab-btn" onclick="switchTab('arsenal', this)">🔫 Arsenal</button>
+      <button class="tab-btn" onclick="switchTab('talents', this)">🧬 Gene Lab</button>
+      <button class="tab-btn" onclick="switchTab('crates', this)">📦 Supply Drops</button>
+    </nav>
+
+    <div class="hub-content">
+      <!-- DEPLOY TAB -->
+      <section id="tab-deploy" class="tab-panel active">
+        <div class="deploy-header">
+          <div class="loadout-summary">
+            <div class="loadout-chip">🧑‍🚀 Ranger: <strong id="sum-hero" style="color:#38bdf8">Vex</strong></div>
+            <div class="loadout-chip">🔫 Weapon: <strong id="sum-weapon" style="color:#fbbf24">Pulse Carbine</strong></div>
+            <div class="loadout-chip">⚔️ Power Rating: <strong id="sum-power" style="color:#10b981">120</strong></div>
+          </div>
+          <div style="font-size:0.8rem; color:var(--text-dim)">
+            Every Biome has <strong>50 Waves</strong> • Major Bosses at <strong>Waves 10, 20, 30, 40 & 50</strong>
+          </div>
+        </div>
+        <div class="biome-grid" id="biome-grid"></div>
+      </section>
+
+      <!-- HEROES TAB -->
+      <section id="tab-heroes" class="tab-panel">
+        <div class="cards-grid" id="heroes-grid"></div>
+      </section>
+
+      <!-- ARSENAL TAB -->
+      <section id="tab-arsenal" class="tab-panel">
+        <div class="cards-grid" id="weapons-grid"></div>
+      </section>
+
+      <!-- TALENTS TAB -->
+      <section id="tab-talents" class="tab-panel">
+        <div class="cards-grid" id="talents-grid"></div>
+      </section>
+
+      <!-- SUPPLY CRATES TAB -->
+      <section id="tab-crates" class="tab-panel">
+        <div class="cards-grid" style="max-width:760px; margin:0 auto;">
+          <div class="unit-card">
+            <div style="font-size:2.6rem; margin-bottom:8px;">📦</div>
+            <h3>Standard Recon Crate</h3>
+            <p style="font-size:0.82rem; color:var(--text-dim); margin:8px 0 14px;">Contains Credits, Weapon Parts, and Ranger XP.</p>
+            <button class="btn-deploy" onclick="openCrate('standard')">Open Crate (250 🪙)</button>
+          </div>
+          <div class="unit-card" style="border-color:rgba(168,85,247,0.5)">
+            <div style="font-size:2.6rem; margin-bottom:8px;">🌌</div>
+            <h3>Quantum Rift Vault</h3>
+            <p style="font-size:0.82rem; color:var(--text-dim); margin:8px 0 14px;">High yield of Credits, Rift Cores, and Rare Upgrades.</p>
+            <button class="btn-deploy" style="background:linear-gradient(90deg,#9333ea,#ec4899)" onclick="openCrate('quantum')">Open Vault (25 💎)</button>
+          </div>
+        </div>
+        <div id="crate-result" style="text-align:center; margin-top:18px; font-weight:700; color:var(--gold);"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- COMBAT ARENA SCREEN -->
+  <section id="game-screen">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- IN-GAME HUD -->
+    <div id="combat-hud">
+      <div class="hud-box">
+        <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:800;">
+          <span id="hud-hero-name">VEX</span>
+          <span id="hud-hp-text">100 / 100</span>
+        </div>
+        <div class="bar-track"><div id="hud-hp-bar" class="bar-fill" style="width:100%; background:#10b981;"></div></div>
+        <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-dim); margin-top:6px;">
+          <span>LVL <strong id="hud-lvl" style="color:#38bdf8">1</strong></span>
+          <span id="hud-hazard-tag">Normal Gravity</span>
+        </div>
+        <div class="bar-track" style="height:6px;"><div id="hud-xp-bar" class="bar-fill" style="width:0%; background:#38bdf8;"></div></div>
+      </div>
+
+      <div class="wave-banner">
+        <div id="hud-biome-name" style="font-size:0.75rem; color:#38bdf8; font-weight:800; letter-spacing:1px;">BIOME 1</div>
+        <div style="font-size:1.15rem; font-weight:900;">WAVE <span id="hud-wave">1</span> / 50</div>
+        <div id="hud-wave-sub" style="font-size:0.72rem; color:var(--gold);">Next Boss: Wave 10</div>
+      </div>
+
+      <div class="hud-controls">
+        <div class="res-pill">🪙 <span id="hud-run-coins">0</span></div>
+        <button class="btn-hud" onclick="retreatToHub()">✖ Retreat</button>
+      </div>
+    </div>
+
+    <!-- BOSS BAR -->
+    <div id="boss-hud">
+      <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:900; color:#fda4af;">
+        <span id="boss-name">OMEGA OVERLORD</span>
+        <span id="boss-phase">PHASE 1</span>
+      </div>
+      <div class="bar-track" style="height:12px; background:rgba(244,63,94,0.2);">
+        <div id="boss-hp-bar" class="bar-fill" style="width:100%; background:linear-gradient(90deg,#e11d48,#fb7185);"></div>
+      </div>
+    </div>
+
+    <!-- TOUCH CONTROLS -->
+    <div id="touch-controls">
+      <div class="touch-cluster">
+        <button class="touch-btn" id="btn-left">◀</button>
+        <button class="touch-btn" id="btn-right">▶</button>
+        <button class="touch-btn" id="btn-down">▼</button>
+      </div>
+      <div class="touch-cluster">
+        <button class="touch-btn" id="btn-dash">⚡</button>
+        <button class="touch-btn" id="btn-jump">▲</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROGUELIKE LEVEL UP MODAL -->
+  <div id="levelup-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 style="text-align:center; color:var(--gold); letter-spacing:1px;">⚡ RIFT AUGMENT UNLOCKED</h2>
+      <p style="text-align:center; font-size:0.84rem; color:var(--text-dim); margin-top:4px;">Select a tactical combat upgrade for this run</p>
+      <div class="perk-grid" id="perk-options"></div>
+    </div>
+  </div>
+
+  <!-- EMAIL LOGIN & CLOUD SAVE SYNC MODAL -->
+  <div id="account-modal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="font-size:1.2rem; color:#38bdf8;">🧑‍🚀 Ranger Profile & Email Sync</h2>
+        <button class="btn-hud" onclick="closeAccountModal()">✕</button>
+      </div>
+
+      <div id="account-status-box" style="background:#162038; border:1px solid var(--border); padding:12px; border-radius:10px; margin-bottom:14px; font-size:0.84rem;">
+        Playing as <strong>Guest Ranger</strong>. Sign in with your email to link and persist your 20-biome progress!
+      </div>
+
+      <div class="input-group">
+        <label>Email Address (Saves progress to your account profile)</label>
+        <input type="email" id="input-email" class="text-input" placeholder="ranger@example.com" />
+      </div>
+      <div class="input-group">
+        <label>Ranger Callsign (Optional)</label>
+        <input type="text" id="input-callsign" class="text-input" placeholder="e.g. MaaranVibes" />
+      </div>
+      <div style="display:flex; gap:10px; margin-bottom:18px;">
+        <button class="btn-deploy" onclick="loginWithEmail()">Save & Link Email</button>
+        <button class="btn-sm" id="btn-logout" style="display:none; max-width:120px;" onclick="logoutAccount()">Sign Out</button>
+      </div>
+
+      <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
+
+      <div class="input-group">
+        <label>Cross-Device Transfer Code (Copy or Paste to restore anywhere)</label>
+        <textarea id="save-code-box" class="text-input" rows="3" style="font-family:monospace; font-size:0.75rem;" placeholder="Click Export to generate backup string, or paste a save code here..."></textarea>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-sm primary" onclick="exportSaveString()">📤 Export Save Code</button>
+        <button class="btn-sm gold" onclick="importSaveString()">📥 Import Save Code</button>
+      </div>
+      <div id="sync-msg" style="margin-top:10px; font-size:0.8rem; color:var(--success); text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- END OF RUN MODAL -->
+  <div id="end-modal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:460px; text-align:center;">
+      <h2 id="end-title" style="font-size:1.5rem; margin-bottom:6px;">MISSION COMPLETE</h2>
+      <p id="end-subtitle" style="color:var(--text-dim); font-size:0.88rem; margin-bottom:16px;"></p>
+      <div style="background:#162038; border-radius:12px; padding:14px; margin-bottom:18px;">
+        <div class="stat-row"><span>Waves Cleared</span><strong id="end-waves">0 / 50</strong></div>
+        <div class="stat-row"><span>Credits Earned</span><strong id="end-coins" style="color:var(--gold)">+0 🪙</strong></div>
+        <div class="stat-row" style="border:none;"><span>Rift Cores Earned</span><strong id="end-gems" style="color:#38bdf8">+0 💎</strong></div>
+      </div>
+      <button class="btn-deploy" onclick="closeEndModal()">Return to Sector Hub</button>
+    </div>
+  </div>
+
+<script>
+/* ============================================================================
+   1. GAME DATA: 20 BIOMES, HEROES, WEAPONS, TALENTS & PERKS
+============================================================================ */
+const BIOMES = [
+  { id: 1,  name: "Verdant Outpost",      sky1: "#0c2438", sky2: "#163d4d", ground: "#1e3a2f", accent: "#34d399", hazardType: "none",     hazardLabel: "Standard Atmospheric Conditions • Balanced Terrain", gravity: 0.58 },
+  { id: 2,  name: "Crimson Magma Core",   sky1: "#2c0b0e", sky2: "#59161c", ground: "#3b1216", accent: "#f97316", hazardType: "lava",     hazardLabel: "Hazard: Molten Floor Pools & Periodic Lava Geysers", gravity: 0.58 },
+  { id: 3,  name: "Cryo-Glacier Spire",   sky1: "#082032", sky2: "#134063", ground: "#1e3a5f", accent: "#38bdf8", hazardType: "ice",      hazardLabel: "Hazard: Low-Friction Ice Platforms & Falling Icicles", gravity: 0.58 },
+  { id: 4,  name: "Nebula Zero-G Drift",  sky1: "#140c2e", sky2: "#2a175c", ground: "#24194a", accent: "#c084fc", hazardType: "lowgrav",  hazardLabel: "Hazard: Low Gravity Physics (Higher Jumps & Float)", gravity: 0.36 },
+  { id: 5,  name: "Toxic Mire Swamp",     sky1: "#0d2112", sky2: "#1c4223", ground: "#1a331d", accent: "#a3e635", hazardType: "acid",     hazardLabel: "Hazard: Corrosive Acid Vats & Rising Spore Clouds", gravity: 0.58 },
+  { id: 6,  name: "Volt-Storm Citadel",   sky1: "#0f172a", sky2: "#1e293b", ground: "#1e293b", accent: "#facc15", hazardType: "lightning",hazardLabel: "Hazard: Periodic Sky Lightning Strikes & Tesla Coils", gravity: 0.58 },
+  { id: 7,  name: "Obsidian Laser Vault", sky1: "#18091c", sky2: "#301138", ground: "#241229", accent: "#f43f5e", hazardType: "lasers",   hazardLabel: "Hazard: Sweeping Security Laser Grids", gravity: 0.58 },
+  { id: 8,  name: "Solar Flare Dunes",    sky1: "#331a05", sky2: "#66350a", ground: "#4a280b", accent: "#fbbf24", hazardType: "wind",     hazardLabel: "Hazard: Desert Crosswinds Pushing Rangers Left", gravity: 0.58 },
+  { id: 9,  name: "Abyssal Void Trench",  sky1: "#04060d", sky2: "#0d1326", ground: "#111827", accent: "#818cf8", hazardType: "void",     hazardLabel: "Hazard: Gravity Rift Orbs That Pull Nearby Units", gravity: 0.55 },
+  { id: 10, name: "Cyber-Forge Foundry",  sky1: "#1c1917", sky2: "#362f2b", ground: "#292524", accent: "#fb923c", hazardType: "crushers", hazardLabel: "Hazard: Superheated Smelter Vents & Spark Hazards", gravity: 0.58 },
+  { id: 11, name: "Bio-Luminescent Reef", sky1: "#04222b", sky2: "#094252", ground: "#0f3842", accent: "#2dd4bf", hazardType: "lowgrav",  hazardLabel: "Hazard: Aquatic Buoyancy Field & Plasma Urchins", gravity: 0.42 },
+  { id: 12, name: "Aether Wind Canyon",  sky1: "#172554", sky2: "#1d4ed8", ground: "#1e3a8a", accent: "#93c5fd", hazardType: "updraft",  hazardLabel: "Hazard: Vertical Thermal Updraft Columns", gravity: 0.56 },
+  { id: 13, name: "Bloodmoon Catacombs",  sky1: "#240712", sky2: "#470e23", ground: "#2e0c18", accent: "#fb7185", hazardType: "spikes",   hazardLabel: "Hazard: Retractable Bone Spike Traps on Deck", gravity: 0.58 },
+  { id: 14, name: "Quantum Mirror Lab",   sky1: "#0f1c2e", sky2: "#1c3659", ground: "#162942", accent: "#e879f9", hazardType: "lasers",   hazardLabel: "Hazard: Refracted Prism Beams & Teleport Nodes", gravity: 0.58 },
+  { id: 15, name: "Ironclad Mech Yard",   sky1: "#18181b", sky2: "#27272a", ground: "#3f3f46", accent: "#ef4444", hazardType: "mines",    hazardLabel: "Hazard: Proximity Shock Mines & Heavy Artillery", gravity: 0.62 },
+  { id: 16, name: "Emerald Overgrowth",   sky1: "#052e16", sky2: "#14532d", ground: "#166534", accent: "#4ade80", hazardType: "acid",     hazardLabel: "Hazard: Venomous Thorn Vines & Acid Spores", gravity: 0.58 },
+  { id: 17, name: "Chrono-Sands Ruin",    sky1: "#291d0e", sky2: "#523b1c", ground: "#3d2c15", accent: "#fcd34d", hazardType: "wind",     hazardLabel: "Hazard: Temporal Sandstorms & High-Speed Foes", gravity: 0.58 },
+  { id: 18, name: "Plasma Reactor Core",  sky1: "#082f49", sky2: "#0369a1", ground: "#0c4a6e", accent: "#22d3ee", hazardType: "lightning",hazardLabel: "Hazard: Overcharged Plasma Arcs Every Few Seconds", gravity: 0.58 },
+  { id: 19, name: "Astral Starlight Peak",sky1: "#1e1b4b", sky2: "#312e81", ground: "#1e1b4b", accent: "#a5b4fc", hazardType: "lowgrav",  hazardLabel: "Hazard: High-Altitude Thin Air & Meteor Showers", gravity: 0.40 },
+  { id: 20, name: "Omega Rift Throne",    sky1: "#1f071f", sky2: "#450a38", ground: "#2e0826", accent: "#f43f5e", hazardType: "omega",    hazardLabel: "EXTREME: Multi-Hazard Rift Storm & Elite Overlords", gravity: 0.56 }
+];
+
+const HEROES = [
+  { id: "vex",   name: "Commander Vex",  role: "Assault Vanguard", hp: 140, speed: 4.5, dmgMult: 1.0,  suit: "#2563eb", visor: "#38bdf8", scarf: "#f43f5e", unlockCost: 0,    currency: "coins", perk: "+15% Fire Rate & Balanced Mobility" },
+  { id: "kael",  name: "Striker Kael",   role: "Recon Shadow",     hp: 115, speed: 5.4, dmgMult: 1.15, suit: "#7c3aed", visor: "#e879f9", scarf: "#fbbf24", unlockCost: 800,  currency: "coins", perk: "+25% Crit Chance & Faster Dash Cooldown" },
+  { id: "nyx",   name: "Dr. Nyx",        role: "Arcane Technomancer",hp:125, speed: 4.7, dmgMult: 1.25, suit: "#059669", visor: "#6ee7b7", scarf: "#38bdf8", unlockCost: 1500, currency: "coins", perk: "Starts every run with +1 Sentinel Drone" },
+  { id: "titan", name: "Heavy Titan",    role: "Juggernaut",       hp: 210, speed: 3.9, dmgMult: 1.30, suit: "#dc2626", visor: "#fde047", scarf: "#f97316", unlockCost: 60,   currency: "gems",  perk: "+50% Max Armor & Explosive Knockback" }
+];
+
+const WEAPONS = [
+  { id: "pulse",   name: "Pulse Carbine",     dmg: 18, rate: 14, speed: 12, spread: 0.04, count: 1, color: "#38bdf8", unlockCost: 0,    desc: "Rapid-fire plasma rifle reliable at all ranges." },
+  { id: "scatter", name: "Scatter Blaster",   dmg: 13, rate: 28, speed: 10, spread: 0.22, count: 4, color: "#fb923c", unlockCost: 600,  desc: "Fires a 4-pellet spread devastating up close." },
+  { id: "railgun", name: "Valkyrie Railgun",  dmg: 48, rate: 34, speed: 18, spread: 0.01, count: 1, color: "#e879f9", unlockCost: 1200, desc: "High-velocity piercing slugs that penetrate foes." },
+  { id: "storm",   name: "Storm Arc Cannon",  dmg: 24, rate: 19, speed: 13, spread: 0.08, count: 2, color: "#facc15", unlockCost: 2200, desc: "Twin-linked lightning bolts with high shock DPS." }
+];
+
+const TALENTS = [
+  { id: "vitality", name: "Nano-Plating",   desc: "+25 Max HP per rank",        baseCost: 150, maxRank: 15 },
+  { id: "firepower",name: "Overcharged Core",desc: "+10% Weapon Damage per rank",baseCost: 200, maxRank: 15 },
+  { id: "haste",    name: "Servo Actuators",desc: "+6% Fire & Move Speed/rank", baseCost: 200, maxRank: 10 },
+  { id: "greed",    name: "Rift Scavenger", desc: "+15% Credit Drops per rank", baseCost: 180, maxRank: 10 }
+];
+
+const IN_RUN_PERKS = [
+  { id: "multishot", title: "Multishot +1",     icon: "🔱", desc: "Fires +1 additional projectile per volley." },
+  { id: "ricochet",  title: "Ricochet Rounds",  icon: "↩️", desc: "Bullets bounce off walls and platforms." },
+  { id: "pierce",    title: "Piercing Rails",   icon: "💠", desc: "Shots pierce straight through +2 enemies." },
+  { id: "fire",      title: "Incendiary Ammo",  icon: "🔥", desc: "Ignites monsters for heavy burn damage." },
+  { id: "ice",       title: "Cryo Rounds",      icon: "❄️", desc: "Chills and slows monsters & bosses by 35%." },
+  { id: "drone",     title: "Sentinel Drone",   icon: "🛸", desc: "Deploys an autonomous orbiting turret drone." },
+  { id: "firerate",  title: "Rapid Trigger",    icon: "⚡", desc: "Increases attack speed by +22%." },
+  { id: "damage",    title: "Heavy Caliber",    icon: "💥", desc: "Increases projectile damage by +28%." },
+  { id: "heal",      title: "Nano-Repair",      icon: "❤️", desc: "Restores 45% Max HP and boosts Max HP +20." }
+];
+
+/* ============================================================================
+   2. ACCOUNT LOGIN & PERSISTENT SAVE ENGINE (EMAIL + EXPORT/IMPORT CODE)
+============================================================================ */
+const DEFAULT_SAVE = {
+  email: "",
+  callsign: "Guest Ranger",
+  coins: 500,
+  gems: 30,
+  selectedHero: "vex",
+  unlockedHeroes: ["vex"],
+  heroLevels: { vex: 1, kael: 1, nyx: 1, titan: 1 },
+  selectedWeapon: "pulse",
+  unlockedWeapons: ["pulse"],
+  weaponLevels: { pulse: 1, scatter: 1, railgun: 1, storm: 1 },
+  talents: { vitality: 0, firepower: 0, haste: 0, greed: 0 },
+  biomeBestWave: {} // { "1": 14, "2": 50, ... }
+};
+
+let saveData = structuredClone(DEFAULT_SAVE);
+
+function getStorageKey(email) {
+  return email ? `rift_rangers_acc_${email.trim().toLowerCase()}` : "rift_rangers_guest_save";
+}
+
+function loadActiveProfile() {
+  const activeEmail = localStorage.getItem("rift_rangers_current_email") || "";
+  const raw = localStorage.getItem(getStorageKey(activeEmail));
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      saveData = { ...structuredClone(DEFAULT_SAVE), ...parsed };
+      if (activeEmail) saveData.email = activeEmail;
+    } catch (e) {
+      saveData = structuredClone(DEFAULT_SAVE);
+    }
+  } else {
+    saveData = structuredClone(DEFAULT_SAVE);
+    if (activeEmail) saveData.email = activeEmail;
+  }
+  updateAccountUI();
+}
+
+function persistSave() {
+  const key = getStorageKey(saveData.email);
+  localStorage.setItem(key, JSON.stringify(saveData));
+  if (saveData.email) {
+    localStorage.setItem("rift_rangers_current_email", saveData.email);
+  }
+  updateTopBar();
+}
+
+function updateAccountUI() {
+  const dot = document.getElementById("acc-dot");
+  const label = document.getElementById("acc-label");
+  const statusBox = document.getElementById("account-status-box");
+  const logoutBtn = document.getElementById("btn-logout");
+
+  if (saveData.email) {
+    dot.className = "dot-online";
+    label.textContent = saveData.callsign || saveData.email.split("@")[0];
+    statusBox.innerHTML = `✅ Signed in as <strong>${saveData.email}</strong> (${saveData.callsign}). All 20-biome progress is auto-saved to your email profile.`;
+    logoutBtn.style.display = "inline-block";
+    document.getElementById("input-email").value = saveData.email;
+    document.getElementById("input-callsign").value = saveData.callsign;
+  } else {
+    dot.className = "dot-guest";
+    label.textContent = "Sign In / Save Progress";
+    statusBox.innerHTML = `Playing as <strong>Guest Ranger</strong>. Enter your email below to link and save your progress permanently.`;
+    logoutBtn.style.display = "none";
+  }
+}
+
+function openAccountModal() {
+  document.getElementById("sync-msg").textContent = "";
+  updateAccountUI();
+  document.getElementById("account-modal").classList.add("open");
+}
+function closeAccountModal() {
+  document.getElementById("account-modal").classList.remove("open");
+}
+
+function loginWithEmail() {
+  const emailVal = document.getElementById("input-email").value.trim().toLowerCase();
+  const callsignVal = document.getElementById("input-callsign").value.trim();
+  if (!emailVal || !emailVal.includes("@")) {
+    document.getElementById("sync-msg").style.color = "#fda4af";
+    document.getElementById("sync-msg").textContent = "Please enter a valid email address.";
+    return;
+  }
+  // Check if this email already has an existing profile on this browser
+  const existingRaw = localStorage.getItem(getStorageKey(emailVal));
+  if (existingRaw && saveData.email !== emailVal) {
+    const existing = JSON.parse(existingRaw);
+    saveData = { ...structuredClone(DEFAULT_SAVE), ...existing, email: emailVal };
+    if (callsignVal) saveData.callsign = callsignVal;
+  } else {
+    saveData.email = emailVal;
+    saveData.callsign = callsignVal || emailVal.split("@")[0];
+  }
+  persistSave();
+  updateAccountUI();
+  renderAllHub();
+  document.getElementById("sync-msg").style.color = "#10b981";
+  document.getElementById("sync-msg").textContent = "Account linked! Progress saved to " + emailVal;
+}
+
+function logoutAccount() {
+  localStorage.removeItem("rift_rangers_current_email");
+  loadActiveProfile();
+  renderAllHub();
+  document.getElementById("sync-msg").style.color = "#fbbf24";
+  document.getElementById("sync-msg").textContent = "Signed out to Guest profile.";
+}
+
+function exportSaveString() {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(saveData))));
+  const box = document.getElementById("save-code-box");
+  box.value = code;
+  box.select();
+  navigator.clipboard?.writeText(code);
+  document.getElementById("sync-msg").style.color = "#38bdf8";
+  document.getElementById("sync-msg").textContent = "Save code generated & copied to clipboard!";
+}
+
+function importSaveString() {
+  try {
+    const rawCode = document.getElementById("save-code-box").value.trim();
+    if (!rawCode) return;
+    const decoded = JSON.parse(decodeURIComponent(escape(atob(rawCode))));
+    saveData = { ...structuredClone(DEFAULT_SAVE), ...decoded };
+    persistSave();
+    updateAccountUI();
+    renderAllHub();
+    document.getElementById("sync-msg").style.color = "#10b981";
+    document.getElementById("sync-msg").textContent = "Progress successfully restored from save code!";
+  } catch (e) {
+    document.getElementById("sync-msg").style.color = "#fda4af";
+    document.getElementById("sync-msg").textContent = "Invalid save code. Please check and try again.";
+  }
+}
+
+/* ============================================================================
+   3. HUB RENDERING & HUMAN AVATAR PORTRAIT GENERATOR
+============================================================================ */
+function switchTab(tabId, btn) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("tab-" + tabId).classList.add("active");
+}
+
+function updateTopBar() {
+  document.getElementById("ui-coins").textContent = Math.floor(saveData.coins).toLocaleString();
+  document.getElementById("ui-gems").textContent = Math.floor(saveData.gems).toLocaleString();
+
+  const hero = HEROES.find(h => h.id === saveData.selectedHero) || HEROES[0];
+  const weapon = WEAPONS.find(w => w.id === saveData.selectedWeapon) || WEAPONS[0];
+  const hLvl = saveData.heroLevels[hero.id] || 1;
+  const wLvl = saveData.weaponLevels[weapon.id] || 1;
+  const power = Math.round((hero.hp + hLvl * 18) * 0.6 + (weapon.dmg * weapon.count + wLvl * 8) * 4 + (saveData.talents.firepower + saveData.talents.vitality) * 15);
+
+  document.getElementById("sum-hero").textContent = `${hero.name} (Lv.${hLvl})`;
+  document.getElementById("sum-weapon").textContent = `${weapon.name} (Lv.${wLvl})`;
+  document.getElementById("sum-power").textContent = power;
+}
+
+function drawHumanAvatarPortrait(canvas, hero, weapon) {
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2 + 12;
+
+  // Flowing tactical scarf
+  ctx.fillStyle = hero.scarf;
+  ctx.beginPath();
+  ctx.moveTo(cx - 6, cy - 16);
+  ctx.quadraticCurveTo(cx - 32, cy - 10, cx - 38, cy + 8);
+  ctx.lineTo(cx - 24, cy + 12);
+  ctx.quadraticCurveTo(cx - 16, cy - 2, cx - 4, cy - 8);
+  ctx.fill();
+
+  // Legs
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 7;
+  ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(cx - 6, cy + 12); ctx.lineTo(cx - 10, cy + 34); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx + 6, cy + 12); ctx.lineTo(cx + 11, cy + 34); ctx.stroke();
+
+  // Armored Torso
+  ctx.fillStyle = hero.suit;
+  ctx.beginPath();
+  ctx.roundRect(cx - 12, cy - 16, 24, 30, 6);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.35)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Chest Core
+  ctx.fillStyle = hero.visor;
+  ctx.beginPath();
+  ctx.arc(cx, cy - 4, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Human Head & Helmet
+  ctx.fillStyle = "#fed7aa"; // Human skin tone
+  ctx.beginPath();
+  ctx.arc(cx, cy - 28, 11, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ranger Helmet Top & Visor
+  ctx.fillStyle = hero.suit;
+  ctx.beginPath();
+  ctx.arc(cx, cy - 30, 11.5, Math.PI, 0);
+  ctx.fill();
+
+  ctx.fillStyle = hero.visor;
+  ctx.beginPath();
+  ctx.roundRect(cx - 2, cy - 31, 12, 6, 3);
+  ctx.fill();
+
+  // Weapon Held
+  ctx.fillStyle = "#475569";
+  ctx.fillRect(cx - 2, cy - 4, 28, 7);
+  ctx.fillStyle = weapon.color;
+  ctx.fillRect(cx + 12, cy - 3, 14, 3);
+}
+
+function renderBiomes() {
+  const grid = document.getElementById("biome-grid");
+  grid.innerHTML = "";
+  BIOMES.forEach(b => {
+    const best = saveData.biomeBestWave[b.id] || 0;
+    const card = document.createElement("div");
+    card.className = "biome-card";
+    card.style.background = `linear-gradient(160deg, ${b.sky1} 0%, #0f172a 100%)`;
+    card.innerHTML = `
+      <div>
+        <div class="biome-top">
+          <span class="biome-num" style="color:${b.accent}; border:1px solid ${b.accent}55;">SECTOR ${String(b.id).padStart(2, '0')}</span>
+          <span class="biome-record">${best >= 50 ? '👑 50/50 CLEARED' : `Best: Wave ${best}/50`}</span>
+        </div>
+        <div class="biome-title" style="color:#fff">${b.name}</div>
+        <div class="biome-hazard" style="border-left-color:${b.accent}">${b.hazardLabel}</div>
+      </div>
+      <button class="btn-deploy" style="background:linear-gradient(90deg, ${b.accent}cc, #3b82f6)" onclick="startBiomeRun(${b.id})">
+        ▶ DEPLOY (50 WAVES)
+      </button>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderHeroes() {
+  const grid = document.getElementById("heroes-grid");
+  grid.innerHTML = "";
+  const activeWeapon = WEAPONS.find(w => w.id === saveData.selectedWeapon) || WEAPONS[0];
+  HEROES.forEach(h => {
+    const unlocked = saveData.unlockedHeroes.includes(h.id);
+    const selected = saveData.selectedHero === h.id;
+    const lvl = saveData.heroLevels[h.id] || 1;
+    const upgCost = lvl * 250;
+
+    const card = document.createElement("div");
+    card.className = `unit-card ${selected ? "selected" : ""}`;
+    card.innerHTML = `
+      <canvas class="avatar-preview" width="110" height="120" id="prev-hero-${h.id}"></canvas>
+      <h3>${h.name}</h3>
+      <div style="font-size:0.76rem; color:#38bdf8; font-weight:700; margin-bottom:8px;">${h.role} • LVL ${lvl}</div>
+      <div class="stat-row"><span>Max Health</span><strong>${h.hp + (lvl - 1) * 20}</strong></div>
+      <div class="stat-row"><span>Damage Multiplier</span><strong>${Math.round((h.dmgMult + (lvl - 1) * 0.08) * 100)}%</strong></div>
+      <div style="font-size:0.76rem; color:var(--text-dim); margin-top:8px; min-height:32px;">${h.perk}</div>
+      <div class="card-actions">
+        ${unlocked ? `
+          <button class="btn-sm ${selected ? '' : 'primary'}" onclick="selectHero('${h.id}')">${selected ? '✓ Equipped' : 'Equip'}</button>
+          <button class="btn-sm gold" onclick="upgradeHero('${h.id}', ${upgCost})">Upgrade (${upgCost} 🪙)</button>
+        ` : `
+          <button class="btn-sm primary" onclick="unlockHero('${h.id}')">Unlock (${h.unlockCost} ${h.currency === 'gems' ? '💎' : '🪙'})</button>
+        `}
+      </div>
+    `;
+    grid.appendChild(card);
+    drawHumanAvatarPortrait(card.querySelector("canvas"), h, activeWeapon);
+  });
+}
+
+function renderWeapons() {
+  const grid = document.getElementById("weapons-grid");
+  grid.innerHTML = "";
+  WEAPONS.forEach(w => {
+    const unlocked = saveData.unlockedWeapons.includes(w.id);
+    const selected = saveData.selectedWeapon === w.id;
+    const lvl = saveData.weaponLevels[w.id] || 1;
+    const upgCost = lvl * 220;
+
+    const card = document.createElement("div");
+    card.className = `unit-card ${selected ? "selected" : ""}`;
+    card.innerHTML = `
+      <div style="font-size:2.4rem; margin:8px 0; color:${w.color}">🔫</div>
+      <h3>${w.name}</h3>
+      <div style="font-size:0.76rem; color:${w.color}; font-weight:700; margin-bottom:8px;">MK-${lvl}</div>
+      <div class="stat-row"><span>Damage / Shot</span><strong>${w.dmg + (lvl - 1) * 6} × ${w.count}</strong></div>
+      <div class="stat-row"><span>Fire Cadence</span><strong>${(60 / w.rate).toFixed(1)} / sec</strong></div>
+      <div style="font-size:0.76rem; color:var(--text-dim); margin-top:8px; min-height:34px;">${w.desc}</div>
+      <div class="card-actions">
+        ${unlocked ? `
+          <button class="btn-sm ${selected ? '' : 'primary'}" onclick="selectWeapon('${w.id}')">${selected ? '✓ Equipped' : 'Equip'}</button>
+          <button class="btn-sm gold" onclick="upgradeWeapon('${w.id}', ${upgCost})">Upgrade (${upgCost} 🪙)</button>
+        ` : `
+          <button class="btn-sm primary" onclick="unlockWeapon('${w.id}')">Unlock (${w.unlockCost} 🪙)</button>
+        `}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderTalents() {
+  const grid = document.getElementById("talents-grid");
+  grid.innerHTML = "";
+  TALENTS.forEach(t => {
+    const rank = saveData.talents[t.id] || 0;
+    const cost = Math.round(t.baseCost * Math.pow(1.35, rank));
+    const card = document.createElement("div");
+    card.className = "unit-card";
+    card.innerHTML = `
+      <div style="font-size:2.2rem; margin-bottom:6px;">🧬</div>
+      <h3>${t.name}</h3>
+      <div style="font-size:0.78rem; color:#38bdf8; font-weight:700; margin:4px 0;">Rank ${rank} / ${t.maxRank}</div>
+      <p style="font-size:0.8rem; color:var(--text-dim); margin-bottom:14px;">${t.desc}</p>
+      <button class="btn-deploy" ${rank >= t.maxRank ? 'disabled' : ''} onclick="upgradeTalent('${t.id}', ${cost})">
+        ${rank >= t.maxRank ? 'MAXED OUT' : `Enhance (${cost} 🪙)`}
+      </button>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderAllHub() {
+  updateTopBar();
+  renderBiomes();
+  renderHeroes();
+  renderWeapons();
+  renderTalents();
+}
+
+/* HUB ACTIONS */
+function selectHero(id) { saveData.selectedHero = id; persistSave(); renderAllHub(); }
+function unlockHero(id) {
+  const h = HEROES.find(x => x.id === id);
+  if (h.currency === "gems" && saveData.gems >= h.unlockCost) {
+    saveData.gems -= h.unlockCost; saveData.unlockedHeroes.push(id); saveData.selectedHero = id;
+  } else if (h.currency === "coins" && saveData.coins >= h.unlockCost) {
+    saveData.coins -= h.unlockCost; saveData.unlockedHeroes.push(id); saveData.selectedHero = id;
+  } else return alert("Not enough resources!");
+  persistSave(); renderAllHub();
+}
+function upgradeHero(id, cost) {
+  if (saveData.coins < cost) return alert("Not enough Credits!");
+  saveData.coins -= cost;
+  saveData.heroLevels[id] = (saveData.heroLevels[id] || 1) + 1;
+  persistSave(); renderAllHub();
+}
+
+function selectWeapon(id) { saveData.selectedWeapon = id; persistSave(); renderAllHub(); }
+function unlockWeapon(id) {
+  const w = WEAPONS.find(x => x.id === id);
+  if (saveData.coins < w.unlockCost) return alert("Not enough Credits!");
+  saveData.coins -= w.unlockCost; saveData.unlockedWeapons.push(id); saveData.selectedWeapon = id;
+  persistSave(); renderAllHub();
+}
+function upgradeWeapon(id, cost) {
+  if (saveData.coins < cost) return alert("Not enough Credits!");
+  saveData.coins -= cost;
+  saveData.weaponLevels[id] = (saveData.weaponLevels[id] || 1) + 1;
+  persistSave(); renderAllHub();
+}
+
+function upgradeTalent(id, cost) {
+  if (saveData.coins < cost) return alert("Not enough Credits!");
+  saveData.coins -= cost;
+  saveData.talents[id] = (saveData.talents[id] || 0) + 1;
+  persistSave(); renderAllHub();
+}
+
+function openCrate(type) {
+  const res = document.getElementById("crate-result");
+  if (type === "standard") {
+    if (saveData.coins < 250) return alert("Need 250 Credits!");
+    saveData.coins -= 250;
+    const bonusCoins = 180 + Math.floor(Math.random() * 260);
+    const bonusGems = 3 + Math.floor(Math.random() * 6);
+    saveData.coins += bonusCoins; saveData.gems += bonusGems;
+    res.textContent = `📦 Recon Crate Opened: +${bonusCoins} 🪙 and +${bonusGems} 💎!`;
+  } else {
+    if (saveData.gems < 25) return alert("Need 25 Rift Cores!");
+    saveData.gems -= 25;
+    const bonusCoins = 950 + Math.floor(Math.random() * 850);
+    const bonusGems = 10 + Math.floor(Math.random() * 15);
+    saveData.coins += bonusCoins; saveData.gems += bonusGems;
+    res.textContent = `🌌 Quantum Vault Opened: +${bonusCoins} 🪙 and +${bonusGems} 💎!`;
+  }
+  persistSave();
+}
+
+/* ============================================================================
+   4. COMBAT ENGINE: 50 WAVES, BOSSES EVERY 10 WAVES, BIOME OBSTACLES
+============================================================================ */
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let gameActive = false;
+let gamePaused = false;
+let animFrameId = null;
+
+const keys = {};
+window.addEventListener("keydown", e => {
+  keys[e.code] = true;
+  if (gameActive && !gamePaused && (e.code === "ShiftLeft" || e.code === "ShiftRight")) triggerDash();
+});
+window.addEventListener("keyup", e => keys[e.code] = false);
+
+// Touch bindings
+function bindTouch(id, code, isDash = false) {
+  const el = document.getElementById(id);
+  el.addEventListener("touchstart", e => { e.preventDefault(); if (isDash) triggerDash(); else keys[code] = true; });
+  el.addEventListener("touchend", e => { e.preventDefault(); keys[code] = false; });
+}
+bindTouch("btn-left", "KeyA");
+bindTouch("btn-right", "KeyD");
+bindTouch("btn-down", "KeyS");
+bindTouch("btn-jump", "Space");
+bindTouch("btn-dash", "ShiftLeft", true);
+
+let run = null;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight - 58;
+}
+window.addEventListener("resize", resizeCanvas);
+
+function startBiomeRun(biomeId) {
+  const biome = BIOMES.find(b => b.id === biomeId);
+  const hero = HEROES.find(h => h.id === saveData.selectedHero) || HEROES[0];
+  const weapon = WEAPONS.find(w => w.id === saveData.selectedWeapon) || WEAPONS[0];
+  const hLvl = saveData.heroLevels[hero.id] || 1;
+  const wLvl = saveData.weaponLevels[weapon.id] || 1;
+
+  document.getElementById("hub-screen").style.display = "none";
+  document.getElementById("game-screen").style.display = "block";
+  resizeCanvas();
+
+  const maxHp = hero.hp + (hLvl - 1) * 20 + (saveData.talents.vitality || 0) * 25;
+  const baseDmg = (weapon.dmg + (wLvl - 1) * 6) * (hero.dmgMult + (hLvl - 1) * 0.08) * (1 + (saveData.talents.firepower || 0) * 0.10);
+  const hasteMult = 1 + (saveData.talents.haste || 0) * 0.06;
+
+  run = {
+    biome,
+    hero,
+    weapon,
+    wave: 1,
+    maxWaves: 50,
+    waveClearTimer: 0,
+    runCoins: 0,
+    runGems: 0,
+    tick: 0,
+    bannerTimer: 120,
+    bannerText: `SECTOR ${biome.id}: ${biome.name.toUpperCase()}`,
+    player: {
+      x: 160,
+      y: 200,
+      vx: 0,
+      vy: 0,
+      w: 28,
+      h: 52,
+      hp: maxHp,
+      maxHp,
+      speed: hero.speed * hasteMult,
+      jumps: 0,
+      maxJumps: 2,
+      grounded: false,
+      dropTimer: 0,
+      dashTimer: 0,
+      dashCooldown: 0,
+      invuln: 0,
+      facing: 1,
+      animCycle: 0,
+      fireTimer: 0,
+      xp: 0,
+      nextXp: 60,
+      lvl: 1,
+      perks: {
+        multishot: 0,
+        ricochet: 0,
+        pierce: 0,
+        fire: false,
+        ice: false,
+        drones: hero.id === "nyx" ? 1 : 0,
+        rateMult: hasteMult,
+        dmgMult: 1
+      },
+      baseDmg
+    },
+    platforms: [],
+    hazards: [],
+    enemies: [],
+    bullets: [],
+    enemyBullets: [],
+    particles: [],
+    orbs: [],
+    boss: null
+  };
+
+  buildArenaLayout();
+  spawnWave(1);
+
+  document.getElementById("hud-hero-name").textContent = hero.name.toUpperCase();
+  document.getElementById("hud-biome-name").textContent = `SECTOR ${biome.id} • ${biome.name.toUpperCase()}`;
+  document.getElementById("hud-hazard-tag").textContent = biome.hazardType.toUpperCase();
+
+  gameActive = true;
+  gamePaused = false;
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  gameLoop();
+}
+
+function buildArenaLayout() {
+  const W = canvas.width;
+  const H = canvas.height;
+  const floorY = H - 56;
+  const b = run.biome;
+
+  // Multi-tier tactical platforms tailored to arena width
+  run.platforms = [
+    { x: 0, y: floorY, w: W, h: 56, isFloor: true, slippery: b.hazardType === "ice" },
+    { x: W * 0.10, y: floorY - 115, w: W * 0.24, h: 14, isFloor: false, slippery: b.hazardType === "ice" },
+    { x: W * 0.66, y: floorY - 115, w: W * 0.24, h: 14, isFloor: false, slippery: b.hazardType === "ice" },
+    { x: W * 0.36, y: floorY - 215, w: W * 0.28, h: 14, isFloor: false, slippery: b.hazardType === "ice" },
+    { x: W * 0.14, y: floorY - 315, w: W * 0.20, h: 14, isFloor: false, slippery: b.hazardType === "ice" },
+    { x: W * 0.66, y: floorY - 315, w: W * 0.20, h: 14, isFloor: false, slippery: b.hazardType === "ice" }
+  ];
+
+  // Biome-Specific Obstacles & Hazards
+  run.hazards = [];
+  if (b.hazardType === "lava" || b.hazardType === "acid" || b.hazardType === "omega") {
+    run.hazards.push({ type: "pool", x: W * 0.32, y: floorY - 8, w: 120, h: 12, color: b.hazardType === "acid" ? "#a3e635" : "#f97316" });
+    run.hazards.push({ type: "pool", x: W * 0.62, y: floorY - 8, w: 120, h: 12, color: b.hazardType === "acid" ? "#a3e635" : "#f97316" });
+  }
+  if (b.hazardType === "lasers" || b.hazardType === "omega") {
+    run.hazards.push({ type: "laser", x: W * 0.5, y: 80, h: floorY - 80, phase: 0 });
+  }
+  if (b.hazardType === "spikes" || b.hazardType === "mines") {
+    run.hazards.push({ type: "spikes", x: W * 0.25, y: floorY - 12, w: 70, h: 12 });
+    run.hazards.push({ type: "spikes", x: W * 0.72, y: floorY - 12, w: 70, h: 12 });
+  }
+  if (b.hazardType === "updraft") {
+    run.hazards.push({ type: "updraft", x: W * 0.47, y: 120, w: 70, h: floorY - 120 });
+  }
+}
+
+function triggerDash() {
+  const p = run.player;
+  if (p.dashCooldown <= 0 && p.dashTimer <= 0) {
+    p.dashTimer = 11;
+    p.dashCooldown = run.hero.id === "kael" ? 45 : 68;
+    p.invuln = 16;
+    spawnParticles(p.x, p.y - 24, run.hero.visor, 12);
+  }
+}
+
+function spawnWave(waveNum) {
+  run.wave = waveNum;
+  document.getElementById("hud-wave").textContent = waveNum;
+  const nextBoss = Math.ceil(waveNum / 10) * 10;
+  document.getElementById("hud-wave-sub").textContent = waveNum % 10 === 0 ? "⚠️ BOSS ENCOUNTER!" : `Next Boss: Wave ${nextBoss}`;
+
+  const W = canvas.width;
+  const biomeScale = 1 + (run.biome.id - 1) * 0.22;
+  const waveScale = 1 + (waveNum - 1) * 0.14;
+  const totalScale = biomeScale * waveScale;
+
+  // EVERY 10TH WAVE (10, 20, 30, 40, 50) IS A MAJOR BOSS WAVE
+  if (waveNum % 10 === 0) {
+    const bossTier = waveNum / 10; // 1 to 5
+    const bossTitles = [
+      "XENO-GOLIATH",
+      "RIFT HYDRA",
+      "ABYSSAL ARCHON",
+      "VOID LEVIATHAN",
+      "OMEGA OVERLORD"
+    ];
+    const bossHp = Math.round(1400 * totalScale * (1 + bossTier * 0.35));
+    run.boss = {
+      name: `${bossTitles[bossTier - 1]} (TIER ${bossTier})`,
+      x: W * 0.75,
+      y: 180,
+      vx: -1.8,
+      vy: 0,
+      w: 76,
+      h: 88,
+      hp: bossHp,
+      maxHp: bossHp,
+      phase: 1,
+      attackTimer: 70,
+      color: run.biome.accent,
+      burn: 0,
+      chill: 0
+    };
+    run.bannerText = `⚠️ WAVE ${waveNum} BOSS: ${run.boss.name}`;
+    run.bannerTimer = 150;
+    document.getElementById("boss-hud").style.display = "block";
+    document.getElementById("boss-name").textContent = run.boss.name;
+    document.getElementById("boss-phase").textContent = "PHASE 1";
+  } else {
+    document.getElementById("boss-hud").style.display = "none";
+    run.boss = null;
+  }
+
+  // Spawn wave monsters
+  const count = Math.min(18, 4 + Math.floor(waveNum * 0.45) + (waveNum % 10 === 0 ? 3 : 0));
+  const archetypes = ["stalker", "spitter", "flyer", "brute"];
+
+  for (let i = 0; i < count; i++) {
+    const type = archetypes[(i + waveNum) % archetypes.length];
+    const side = i % 2 === 0 ? W - 60 - Math.random() * 140 : 60 + Math.random() * 140;
+    const baseHp = type === "brute" ? 130 : type === "flyer" ? 55 : 70;
+    run.enemies.push({
+      type,
+      x: side,
+      y: type === "flyer" ? 110 + Math.random() * 140 : 120,
+      vx: 0,
+      vy: 0,
+      w: type === "brute" ? 42 : 30,
+      h: type === "brute" ? 56 : 42,
+      hp: Math.round(baseHp * totalScale),
+      maxHp: Math.round(baseHp * totalScale),
+      speed: (type === "stalker" ? 2.8 : type === "brute" ? 1.5 : 2.1) * (run.biome.hazardType === "wind" ? 1.15 : 1),
+      shootTimer: 60 + Math.floor(Math.random() * 90),
+      anim: Math.random() * 10,
+      burn: 0,
+      chill: 0
+    });
+  }
+}
+
+function updateGame() {
+  if (!gameActive || gamePaused) return;
+  run.tick++;
+  const p = run.player;
+  const W = canvas.width;
+  const H = canvas.height;
+  const b = run.biome;
+
+  if (run.bannerTimer > 0) run.bannerTimer--;
+  if (p.invuln > 0) p.invuln--;
+  if (p.dashCooldown > 0) p.dashCooldown--;
+  if (p.dropTimer > 0) p.dropTimer--;
+
+  // Movement & Biome Wind / Ice physics
+  const onIce = run.platforms.some(pl => pl.slippery && Math.abs(p.y - pl.y) < 4 && p.x > pl.x && p.x < pl.x + pl.w);
+  const accel = onIce ? 0.35 : 1.4;
+  const friction = onIce ? 0.96 : 0.78;
+
+  if (p.dashTimer > 0) {
+    p.dashTimer--;
+    p.vx = p.facing * 13.5;
+    p.vy = 0;
+  } else {
+    if (keys["KeyA"] || keys["ArrowLeft"]) { p.vx -= accel; p.facing = -1; }
+    if (keys["KeyD"] || keys["ArrowRight"]) { p.vx += accel; p.facing = 1; }
+    if (b.hazardType === "wind") p.vx -= 0.22; // Desert sandstorm push
+    p.vx *= friction;
+    const maxSpd = p.speed;
+    if (p.vx > maxSpd) p.vx = maxSpd;
+    if (p.vx < -maxSpd) p.vx = -maxSpd;
+
+    // Jump & Drop-through
+    if ((keys["Space"] || keys["KeyW"] || keys["ArrowUp"]) && !p.jumpHeld) {
+      if (p.jumps < p.maxJumps) {
+        p.vy = -12.2;
+        p.jumps++;
+        p.grounded = false;
+        spawnParticles(p.x, p.y, "#38bdf8", 6);
+      }
+      p.jumpHeld = true;
+    }
+    if (!keys["Space"] && !keys["KeyW"] && !keys["ArrowUp"]) p.jumpHeld = false;
+    if (keys["KeyS"] || keys["ArrowDown"]) p.dropTimer = 14;
+
+    p.vy += b.gravity;
+  }
+
+  const prevY = p.y;
+  p.x += p.vx;
+  p.y += p.vy;
+  if (Math.abs(p.vx) > 0.4) p.animCycle += 0.25;
+
+  if (p.x < 20) p.x = 20;
+  if (p.x > W - 20) p.x = W - 20;
+
+  // Platform Collisions
+  p.grounded = false;
+  for (const pl of run.platforms) {
+    if (!pl.isFloor && p.dropTimer > 0) continue;
+    if (p.vy >= 0 && prevY <= pl.y + 8 && p.y >= pl.y && p.x + 10 >= pl.x && p.x - 10 <= pl.x + pl.w) {
+      p.y = pl.y;
+      p.vy = 0;
+      p.grounded = true;
+      p.jumps = 0;
+    }
+  }
+
+  // Biome Obstacles & Hazards Interaction
+  for (const hz of run.hazards) {
+    if (hz.type === "pool" || hz.type === "spikes") {
+      if (p.x > hz.x && p.x < hz.x + hz.w && Math.abs(p.y - hz.y) < 16) {
+        damagePlayer(10);
+      }
+    } else if (hz.type === "laser") {
+      hz.phase += 0.03;
+      const active = Math.sin(hz.phase) > 0.35;
+      if (active && Math.abs(p.x - hz.x) < 14) damagePlayer(12);
+    } else if (hz.type === "updraft") {
+      if (p.x > hz.x && p.x < hz.x + hz.w && p.y > hz.y) {
+        p.vy -= 1.05;
+      }
+    }
+  }
+
+  // Periodic Lightning / Meteor Sky Strikes in Storm Biomes
+  if ((b.hazardType === "lightning" || b.hazardType === "omega") && run.tick % 160 === 0) {
+    const strikeX = p.x + (Math.random() * 140 - 70);
+    spawnParticles(strikeX, H - 60, "#facc15", 18);
+    if (Math.abs(p.x - strikeX) < 34) damagePlayer(14);
+  }
+
+  // Auto-Targeting & Firing
+  const target = findNearestTarget();
+  if (target) {
+    p.facing = target.x >= p.x ? 1 : -1;
+    p.fireTimer--;
+    if (p.fireTimer <= 0) {
+      firePlayerWeapon(target);
+      p.fireTimer = Math.max(5, Math.round(run.weapon.rate / p.perks.rateMult));
+    }
+  }
+
+  // Sentinel Drones Firing
+  if (p.perks.drones > 0 && target && run.tick % 28 === 0) {
+    for (let d = 0; d < p.perks.drones; d++) {
+      const dx = p.x + Math.cos(run.tick * 0.08 + d * 2) * 34;
+      const dy = p.y - 46 + Math.sin(run.tick * 0.08 + d * 2) * 12;
+      const ang = Math.atan2((target.y - 24) - dy, target.x - dx);
+      run.bullets.push({ x: dx, y: dy, vx: Math.cos(ang) * 13, vy: Math.sin(ang) * 13, dmg: p.baseDmg * 0.45, color: "#6ee7b7", pierce: 0, bounce: 0 });
+    }
+  }
+
+  // Update Player Bullets
+  for (let i = run.bullets.length - 1; i >= 0; i--) {
+    const bl = run.bullets[i];
+    bl.x += bl.vx;
+    bl.y += bl.vy;
+
+    if (bl.x < 0 || bl.x > W || bl.y < 0 || bl.y > H) {
+      if (bl.bounce > 0) {
+        if (bl.x < 0 || bl.x > W) bl.vx *= -1;
+        if (bl.y < 0 || bl.y > H) bl.vy *= -1;
+        bl.bounce--;
+      } else {
+        run.bullets.splice(i, 1);
+        continue;
+      }
+    }
+
+    let hit = false;
+    // Check Boss hit
+    if (run.boss) {
+      const bs = run.boss;
+      if (Math.abs(bl.x - bs.x) < bs.w * 0.5 && Math.abs(bl.y - (bs.y - bs.h * 0.4)) < bs.h * 0.5) {
+        damageBoss(bl.dmg);
+        hit = true;
+      }
+    }
+    // Check Monsters hit
+    if (!hit) {
+      for (let j = run.enemies.length - 1; j >= 0; j--) {
+        const en = run.enemies[j];
+        if (Math.abs(bl.x - en.x) < en.w * 0.55 && Math.abs(bl.y - (en.y - en.h * 0.5)) < en.h * 0.55) {
+          damageEnemy(j, bl.dmg);
+          hit = true;
+          break;
+        }
+      }
+    }
+
+    if (hit) {
+      spawnParticles(bl.x, bl.y, bl.color, 4);
+      if (bl.pierce > 0) {
+        bl.pierce--;
+      } else {
+        run.bullets.splice(i, 1);
+      }
+    }
+  }
+
+  // Update Enemies
+  for (let i = run.enemies.length - 1; i >= 0; i--) {
+    const en = run.enemies[i];
+    en.anim += 0.18;
+    if (en.burn > 0) { en.burn--; if (en.burn % 15 === 0) damageEnemy(i, p.baseDmg * 0.25, true); }
+    if (!run.enemies[i]) continue;
+    const spdMult = en.chill > 0 ? (en.chill--, 0.65) : 1.0;
+
+    const dir = p.x >= en.x ? 1 : -1;
+    if (en.type === "flyer") {
+      en.x += dir * en.speed * spdMult;
+      en.y += Math.sin(en.anim * 0.5) * 1.4;
+    } else {
+      en.vx = dir * en.speed * spdMult;
+      en.vy += b.gravity;
+      const prevEy = en.y;
+      en.x += en.vx;
+      en.y += en.vy;
+      for (const pl of run.platforms) {
+        if (en.vy >= 0 && prevEy <= pl.y + 8 && en.y >= pl.y && en.x >= pl.x && en.x <= pl.x + pl.w) {
+          en.y = pl.y; en.vy = 0;
+        }
+      }
+      if (en.vy === 0 && p.y < en.y - 70 && Math.random() < 0.025) en.vy = -11;
+    }
+
+    // Contact Damage
+    if (Math.abs(en.x - p.x) < (en.w + p.w) * 0.42 && Math.abs(en.y - p.y) < (en.h + p.h) * 0.45) {
+      damagePlayer(12 + Math.floor(run.wave * 0.4));
+    }
+
+    // Ranged Spitter / Flyer Shots
+    if (en.type === "spitter" || en.type === "flyer") {
+      en.shootTimer--;
+      if (en.shootTimer <= 0) {
+        en.shootTimer = Math.max(65, 135 - run.wave);
+        const ang = Math.atan2((p.y - 25) - (en.y - 22), p.x - en.x);
+        run.enemyBullets.push({ x: en.x, y: en.y - 22, vx: Math.cos(ang) * 5.2, vy: Math.sin(ang) * 5.2, color: "#fb7185" });
+      }
+    }
+  }
+
+  // Update Boss
+  if (run.boss) {
+    const bs = run.boss;
+    const spd = bs.chill > 0 ? (bs.chill--, 0.7) : 1.0;
+    bs.x += bs.vx * spd;
+    bs.y = 190 + Math.sin(run.tick * 0.04) * 55;
+    if (bs.x < 120 || bs.x > W - 120) bs.vx *= -1;
+
+    // Phase 2 Overdrive at 50% HP
+    if (bs.phase === 1 && bs.hp <= bs.maxHp * 0.5) {
+      bs.phase = 2;
+      bs.vx *= 1.45;
+      document.getElementById("boss-phase").textContent = "PHASE 2 • OVERDRIVE";
+      spawnParticles(bs.x, bs.y, "#f43f5e", 30);
+    }
+
+    bs.attackTimer--;
+    if (bs.attackTimer <= 0) {
+      bs.attackTimer = bs.phase === 2 ? 48 : 75;
+      const spreadCount = bs.phase === 2 ? 7 : 5;
+      const baseAng = Math.atan2((p.y - 25) - bs.y, p.x - bs.x);
+      for (let s = 0; s < spreadCount; s++) {
+        const ang = baseAng + (s - (spreadCount - 1) / 2) * 0.22;
+        run.enemyBullets.push({ x: bs.x, y: bs.y, vx: Math.cos(ang) * 6.0, vy: Math.sin(ang) * 6.0, color: "#f43f5e" });
+      }
+    }
+    if (Math.abs(bs.x - p.x) < 52 && Math.abs(bs.y - (p.y - 25)) < 58) damagePlayer(18);
+  }
+
+  // Update Enemy Projectiles
+  for (let i = run.enemyBullets.length - 1; i >= 0; i--) {
+    const eb = run.enemyBullets[i];
+    eb.x += eb.vx;
+    eb.y += eb.vy;
+    if (eb.x < 0 || eb.x > W || eb.y < 0 || eb.y > H) {
+      run.enemyBullets.splice(i, 1);
+      continue;
+    }
+    if (Math.abs(eb.x - p.x) < 16 && Math.abs(eb.y - (p.y - 26)) < 24) {
+      damagePlayer(11 + Math.floor(run.wave * 0.35));
+      run.enemyBullets.splice(i, 1);
+    }
+  }
+
+  // Update Orbs & Particles
+  for (let i = run.orbs.length - 1; i >= 0; i--) {
+    const o = run.orbs[i];
+    const dist = Math.hypot(p.x - o.x, (p.y - 24) - o.y);
+    if (dist < 170) {
+      o.x += ((p.x - o.x) / dist) * 7.5;
+      o.y += (((p.y - 24) - o.y) / dist) * 7.5;
+    }
+    if (dist < 26) {
+      if (o.type === "xp") gainXp(o.val);
+      else { run.runCoins += o.val; document.getElementById("hud-run-coins").textContent = run.runCoins; }
+      run.orbs.splice(i, 1);
+    }
+  }
+
+  for (let i = run.particles.length - 1; i >= 0; i--) {
+    const pt = run.particles[i];
+    pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+    if (pt.life <= 0) run.particles.splice(i, 1);
+  }
+
+  // Check Wave Clear -> Advance through all 50 Waves!
+  if (run.enemies.length === 0 && !run.boss) {
+    run.waveClearTimer++;
+    if (run.waveClearTimer > 45) {
+      run.waveClearTimer = 0;
+      const best = saveData.biomeBestWave[run.biome.id] || 0;
+      if (run.wave > best) saveData.biomeBestWave[run.biome.id] = run.wave;
+
+      if (run.wave >= run.maxWaves) {
+        finishRun(true);
+        return;
+      } else {
+        spawnWave(run.wave + 1);
+      }
+    }
+  }
+
+  updateCombatHud();
+}
+
+function findNearestTarget() {
+  const p = run.player;
+  let best = null;
+  let bestDist = Infinity;
+  if (run.boss) {
+    best = { x: run.boss.x, y: run.boss.y };
+    bestDist = Math.hypot(run.boss.x - p.x, run.boss.y - p.y);
+  }
+  for (const en of run.enemies) {
+    const d = Math.hypot(en.x - p.x, en.y - p.y);
+    if (d < bestDist) {
+      bestDist = d;
+      best = en;
+    }
+  }
+  return best;
+}
+
+function firePlayerWeapon(target) {
+  const p = run.player;
+  const w = run.weapon;
+  const totalShots = w.count + p.perks.multishot;
+  const gunX = p.x + p.facing * 16;
+  const gunY = p.y - 28;
+  const baseAng = Math.atan2((target.y - 22) - gunY, target.x - gunX);
+  const isCrit = run.hero.id === "kael" && Math.random() < 0.25;
+  const finalDmg = p.baseDmg * p.perks.dmgMult * (isCrit ? 1.8 : 1.0);
+
+  for (let i = 0; i < totalShots; i++) {
+    const offset = (i - (totalShots - 1) / 2) * (w.spread + 0.04);
+    const ang = baseAng + offset;
+    run.bullets.push({
+      x: gunX,
+      y: gunY,
+      vx: Math.cos(ang) * w.speed,
+      vy: Math.sin(ang) * w.speed,
+      dmg: finalDmg,
+      color: isCrit ? "#fbbf24" : w.color,
+      pierce: w.id === "railgun" ? 2 + p.perks.pierce : p.perks.pierce,
+      bounce: p.perks.ricochet
+    });
+  }
+}
+
+function damageEnemy(idx, dmg, fromBurn = false) {
+  const en = run.enemies[idx];
+  if (!en) return;
+  en.hp -= dmg;
+  if (!fromBurn) {
+    if (run.player.perks.fire) en.burn = 90;
+    if (run.player.perks.ice) en.chill = 90;
+  }
+  if (en.hp <= 0) {
+    spawnParticles(en.x, en.y - 20, "#38bdf8", 12);
+    const greedMult = 1 + (saveData.talents.greed || 0) * 0.15;
+    run.orbs.push({ x: en.x, y: en.y - 18, type: "xp", val: 16 + run.wave * 2 });
+    run.orbs.push({ x: en.x + 8, y: en.y - 18, type: "coin", val: Math.round((8 + run.biome.id * 3) * greedMult) });
+    run.enemies.splice(idx, 1);
+  }
+}
+
+function damageBoss(dmg) {
+  const bs = run.boss;
+  if (!bs) return;
+  bs.hp -= dmg;
+  if (run.player.perks.ice) bs.chill = 60;
+  document.getElementById("boss-hp-bar").style.width = `${Math.max(0, (bs.hp / bs.maxHp) * 100)}%`;
+  if (bs.hp <= 0) {
+    spawnParticles(bs.x, bs.y, "#fbbf24", 45);
+    run.runCoins += 150 + run.wave * 10;
+    run.runGems += 5 + Math.floor(run.wave / 10) * 3;
+    for (let k = 0; k < 8; k++) run.orbs.push({ x: bs.x + (Math.random() * 60 - 30), y: bs.y, type: "xp", val: 30 });
+    run.boss = null;
+    document.getElementById("boss-hud").style.display = "none";
+  }
+}
+
+function damagePlayer(amt) {
+  const p = run.player;
+  if (p.invuln > 0) return;
+  const mitigation = run.hero.id === "titan" ? 0.72 : 1.0;
+  p.hp -= Math.round(amt * mitigation);
+  p.invuln = 36;
+  spawnParticles(p.x, p.y - 25, "#f43f5e", 10);
+  if (p.hp <= 0) {
+    p.hp = 0;
+    finishRun(false);
+  }
+}
+
+function gainXp(amt) {
+  const p = run.player;
+  p.xp += amt;
+  if (p.xp >= p.nextXp) {
+    p.xp -= p.nextXp;
+    p.lvl++;
+    p.nextXp = Math.round(p.nextXp * 1.28);
+    openLevelUpModal();
+  }
+}
+
+function openLevelUpModal() {
+  gamePaused = true;
+  const container = document.getElementById("perk-options");
+  container.innerHTML = "";
+  const shuffled = [...IN_RUN_PERKS].sort(() => 0.5 - Math.random()).slice(0, 3);
+  shuffled.forEach(pk => {
+    const card = document.createElement("div");
+    card.className = "perk-card";
+    card.innerHTML = `
+      <div style="font-size:2rem; margin-bottom:6px;">${pk.icon}</div>
+      <div style="font-weight:800; color:#fff; margin-bottom:4px;">${pk.title}</div>
+      <div style="font-size:0.78rem; color:var(--text-dim);">${pk.desc}</div>
+    `;
+    card.onclick = () => {
+      applyRunPerk(pk.id);
+      document.getElementById("levelup-modal").classList.remove("open");
+      gamePaused = false;
+    };
+    container.appendChild(card);
+  });
+  document.getElementById("levelup-modal").classList.add("open");
+}
+
+function applyRunPerk(id) {
+  const p = run.player;
+  if (id === "multishot") p.perks.multishot++;
+  if (id === "ricochet") p.perks.ricochet++;
+  if (id === "pierce") p.perks.pierce += 2;
+  if (id === "fire") p.perks.fire = true;
+  if (id === "ice") p.perks.ice = true;
+  if (id === "drone") p.perks.drones++;
+  if (id === "firerate") p.perks.rateMult *= 1.22;
+  if (id === "damage") p.perks.dmgMult *= 1.28;
+  if (id === "heal") { p.maxHp += 20; p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.45)); }
+}
+
+function spawnParticles(x, y, color, count) {
+  for (let i = 0; i < count; i++) {
+    run.particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 6,
+      vy: (Math.random() - 0.5) * 6,
+      color,
+      life: 18 + Math.random() * 14
+    });
+  }
+}
+
+function updateCombatHud() {
+  const p = run.player;
+  document.getElementById("hud-hp-text").textContent = `${Math.max(0, p.hp)} / ${p.maxHp}`;
+  document.getElementById("hud-hp-bar").style.width = `${Math.max(0, (p.hp / p.maxHp) * 100)}%`;
+  document.getElementById("hud-lvl").textContent = p.lvl;
+  document.getElementById("hud-xp-bar").style.width = `${Math.min(100, (p.xp / p.nextXp) * 100)}%`;
+}
+
+function retreatToHub() {
+  finishRun(false);
+}
+
+function finishRun(victory) {
+  gameActive = false;
+  const wavesCleared = victory ? 50 : Math.max(0, run.wave - 1);
+  const best = saveData.biomeBestWave[run.biome.id] || 0;
+  if (wavesCleared > best) saveData.biomeBestWave[run.biome.id] = wavesCleared;
+
+  if (victory) {
+    run.runCoins += 600 + run.biome.id * 120;
+    run.runGems += 15 + run.biome.id * 2;
+  }
+
+  saveData.coins += run.runCoins;
+  saveData.gems += run.runGems;
+  persistSave();
+
+  document.getElementById("boss-hud").style.display = "none";
+  document.getElementById("end-title").textContent = victory ? "🏆 BIOME CONQUERED!" : "RANGER EXTRACTED";
+  document.getElementById("end-title").style.color = victory ? "#fbbf24" : "#38bdf8";
+  document.getElementById("end-subtitle").textContent = `Sector ${run.biome.id}: ${run.biome.name}`;
+  document.getElementById("end-waves").textContent = `${wavesCleared} / 50`;
+  document.getElementById("end-coins").textContent = `+${run.runCoins} 🪙`;
+  document.getElementById("end-gems").textContent = `+${run.runGems} 💎`;
+  document.getElementById("end-modal").classList.add("open");
+}
+
+function closeEndModal() {
+  document.getElementById("end-modal").classList.remove("open");
+  document.getElementById("game-screen").style.display = "none";
+  document.getElementById("hub-screen").style.display = "flex";
+  renderAllHub();
+}
+
+/* ============================================================================
+   5. RENDERING: ARTICULATED HUMAN RANGERS, ALIENS, BOSSES & BIOME SCENERY
+============================================================================ */
+function drawGame() {
+  if (!run) return;
+  const W = canvas.width;
+  const H = canvas.height;
+  const b = run.biome;
+
+  // Sky Gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, b.sky1);
+  grad.addColorStop(1, b.sky2);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle Parallax Planetary Silhouette
+  ctx.fillStyle = "rgba(255,255,255,0.04)";
+  ctx.beginPath();
+  ctx.arc(W * 0.78, H * 0.24, 95, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Platforms
+  for (const pl of run.platforms) {
+    ctx.fillStyle = pl.isFloor ? b.ground : "#1e293b";
+    ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+    ctx.fillStyle = pl.slippery ? "#7dd3fc" : b.accent;
+    ctx.fillRect(pl.x, pl.y, pl.w, 4);
+  }
+
+  // Biome Hazards
+  for (const hz of run.hazards) {
+    if (hz.type === "pool") {
+      ctx.fillStyle = hz.color;
+      ctx.fillRect(hz.x, hz.y, hz.w, hz.h);
+    } else if (hz.type === "spikes") {
+      ctx.fillStyle = "#e2e8f0";
+      for (let sx = hz.x; sx < hz.x + hz.w; sx += 14) {
+        ctx.beginPath(); ctx.moveTo(sx, hz.y + 12); ctx.lineTo(sx + 7, hz.y); ctx.lineTo(sx + 14, hz.y + 12); ctx.fill();
+      }
+    } else if (hz.type === "laser") {
+      const active = Math.sin(hz.phase) > 0.35;
+      ctx.strokeStyle = active ? "#f43f5e" : "rgba(244,63,94,0.25)";
+      ctx.lineWidth = active ? 6 : 2;
+      ctx.beginPath(); ctx.moveTo(hz.x, hz.y); ctx.lineTo(hz.x, hz.y + hz.h); ctx.stroke();
+    } else if (hz.type === "updraft") {
+      ctx.fillStyle = "rgba(147,197,253,0.14)";
+      ctx.fillRect(hz.x, hz.y, hz.w, hz.h);
+    }
+  }
+
+  // Orbs
+  for (const o of run.orbs) {
+    ctx.fillStyle = o.type === "xp" ? "#38bdf8" : "#fbbf24";
+    ctx.beginPath(); ctx.arc(o.x, o.y, 5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Articulated Human Ranger
+  drawArticulatedRanger(run.player);
+
+  // Monsters
+  for (const en of run.enemies) drawMonster(en);
+
+  // Boss
+  if (run.boss) drawBoss(run.boss);
+
+  // Projectiles
+  for (const bl of run.bullets) {
+    ctx.fillStyle = bl.color;
+    ctx.beginPath(); ctx.arc(bl.x, bl.y, 4.5, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const eb of run.enemyBullets) {
+    ctx.fillStyle = eb.color;
+    ctx.beginPath(); ctx.arc(eb.x, eb.y, 5.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Particles
+  for (const pt of run.particles) {
+    ctx.fillStyle = pt.color;
+    ctx.globalAlpha = Math.max(0, pt.life / 30);
+    ctx.fillRect(pt.x, pt.y, 4, 4);
+  }
+  ctx.globalAlpha = 1;
+
+  // Wave / Boss Announcement Banner
+  if (run.bannerTimer > 0) {
+    ctx.fillStyle = "rgba(9, 14, 26, 0.78)";
+    ctx.fillRect(0, H * 0.36, W, 54);
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "900 22px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(run.bannerText, W / 2, H * 0.36 + 35);
+  }
+}
+
+function drawArticulatedRanger(p) {
+  if (p.invuln > 0 && Math.floor(p.invuln / 3) % 2 === 0) return;
+  const h = run.hero;
+  const f = p.facing;
+  const stride = p.grounded ? Math.sin(p.animCycle) * 7 : 5;
+
+  ctx.save();
+  ctx.translate(p.x, p.y);
+
+  // Flowing Scarf
+  ctx.fillStyle = h.scarf;
+  ctx.beginPath();
+  ctx.moveTo(-f * 4, -36);
+  ctx.quadraticCurveTo(-f * 22, -34 + Math.sin(run.tick * 0.2) * 4, -f * 28, -22);
+  ctx.lineTo(-f * 18, -20);
+  ctx.fill();
+
+  // Animated Human Legs
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 5.5;
+  ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-4, -18); ctx.lineTo(-4 - stride, 0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(4, -18); ctx.lineTo(4 + stride, 0); ctx.stroke();
+
+  // Armored Human Torso
+  ctx.fillStyle = h.suit;
+  ctx.beginPath();
+  ctx.roundRect(-9, -37, 18, 21, 5);
+  ctx.fill();
+
+  // Human Head & Tactical Helmet Visor
+  ctx.fillStyle = "#fed7aa";
+  ctx.beginPath(); ctx.arc(0, -45, 8.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = h.suit;
+  ctx.beginPath(); ctx.arc(0, -46.5, 9, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = h.visor;
+  ctx.fillRect(f > 0 ? 1 : -8, -47, 7, 4);
+
+  // Weapon
+  ctx.fillStyle = "#64748b";
+  ctx.fillRect(f > 0 ? 2 : -22, -30, 20, 5);
+  ctx.fillStyle = run.weapon.color;
+  ctx.fillRect(f > 0 ? 10 : -22, -29, 12, 2.5);
+
+  // Sentinel Drones
+  for (let d = 0; d < p.perks.drones; d++) {
+    const dx = Math.cos(run.tick * 0.08 + d * 2) * 34;
+    const dy = -48 + Math.sin(run.tick * 0.08 + d * 2) * 10;
+    ctx.fillStyle = "#34d399";
+    ctx.beginPath(); ctx.arc(dx, dy, 6, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawMonster(en) {
+  ctx.save();
+  ctx.translate(en.x, en.y);
+
+  // Chitinous Alien Body
+  ctx.fillStyle = en.chill > 0 ? "#38bdf8" : (en.type === "brute" ? "#991b1b" : en.type === "flyer" ? "#7e22ce" : "#15803d");
+  ctx.beginPath();
+  ctx.roundRect(-en.w / 2, -en.h, en.w, en.h - 6, 8);
+  ctx.fill();
+
+  // Glowing Alien Eyes & Mandibles
+  ctx.fillStyle = "#facc15";
+  ctx.beginPath();
+  ctx.arc(-6, -en.h + 14, 3, 0, Math.PI * 2);
+  ctx.arc(6, -en.h + 14, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Claws / Tentacles
+  const wiggle = Math.sin(en.anim) * 4;
+  ctx.strokeStyle = "#fca5a5";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-en.w / 2, -16); ctx.lineTo(-en.w / 2 - 7, -10 + wiggle); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(en.w / 2, -16); ctx.lineTo(en.w / 2 + 7, -10 - wiggle); ctx.stroke();
+
+  // HP Bar
+  ctx.fillStyle = "rgba(0,0,0,0.6)";
+  ctx.fillRect(-16, -en.h - 9, 32, 4);
+  ctx.fillStyle = "#f43f5e";
+  ctx.fillRect(-16, -en.h - 9, 32 * Math.max(0, en.hp / en.maxHp), 4);
+
+  ctx.restore();
+}
+
+function drawBoss(bs) {
+  ctx.save();
+  ctx.translate(bs.x, bs.y);
+
+  // Armored Exoskeleton Core
+  ctx.fillStyle = bs.phase === 2 ? "#be123c" : "#312e81";
+  ctx.strokeStyle = bs.color;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(-bs.w / 2, -bs.h / 2, bs.w, bs.h, 16);
+  ctx.fill();
+  ctx.stroke();
+
+  // Articulated Mech-Alien Limbs
+  const swing = Math.sin(run.tick * 0.1) * 10;
+  ctx.strokeStyle = bs.color;
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(-bs.w / 2, 0); ctx.lineTo(-bs.w / 2 - 22, 18 + swing); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bs.w / 2, 0); ctx.lineTo(bs.w / 2 + 22, 18 - swing); ctx.stroke();
+
+  // Glowing Boss Visor Eye
+  ctx.fillStyle = "#fde047";
+  ctx.beginPath();
+  ctx.arc(0, -10, 12, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function gameLoop() {
+  updateGame();
+  drawGame();
+  if (gameActive) animFrameId = requestAnimationFrame(gameLoop);
+}
+
+// Boot Game
+loadActiveProfile();
+renderAllHub();
+</script>
+</body>
+</html>
